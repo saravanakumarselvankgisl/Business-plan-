@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Proposal Presentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        .container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(135deg, #121212 0%, #1a1a1a 100%);
+        }
+        .slide {
+            width: 90%;
+            height: 90%;
+            max-width: 1200px;
+            max-height: 800px;
+            background-color: #1e1e1e;
+            border-radius: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 3rem;
+            box-sizing: border-box;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+            position: relative;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+        h1, h2, h3 {
+            color: #fff;
+            font-weight: 700;
+        }
+        .text-accent {
+            color: #6a9955;
+        }
+        .btn-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: none;
+            padding: 1rem;
+            cursor: pointer;
+            z-index: 10;
+            border-radius: 9999px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn-nav:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-50%) scale(1.05);
+        }
+        #prevBtn {
+            left: 2%;
+        }
+        #nextBtn {
+            right: 2%;
+        }
+        .slide-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .slide-content.left-aligned {
+            text-align: left;
+            align-items: flex-start;
+        }
+        .slide-content h2 {
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+        }
+        .slide-content p {
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+        .progress-bar-container {
+            position: absolute;
+            bottom: 2rem;
+            width: 60%;
+            height: 0.5rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #6a9955;
+            border-radius: 9999px;
+            transition: width 0.7s ease-in-out;
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .flex-container-models {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+        .model-card {
+            background-color: #2a2a2a;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            flex: 1 1 300px;
+            max-width: 45%;
+        }
+        .list-item {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+        }
+        .list-icon {
+            color: #6a9955;
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+        .list-content p {
+            margin: 0;
+            line-height: 1.5;
+        }
+        @media (max-width: 768px) {
+            .slide {
+                padding: 2rem;
+            }
+            .slide-content h2 {
+                font-size: 2rem;
+                margin-bottom: 1.5rem;
+            }
+            .model-card {
+                max-width: 100%;
+            }
+            .btn-nav {
+                padding: 0.75rem;
+            }
+        }
+        /* New chat assistant styles */
+        .chat-container {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            width: 400px;
+            max-width: 90%;
+            height: 500px;
+            background-color: #2a2a2a;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            transform: translateY(150%);
+            transition: transform 0.5s ease-in-out;
+            z-index: 20;
+        }
+        .chat-container.open {
+            transform: translateY(0);
+        }
+        .chat-header {
+            background-color: #383838;
+            padding: 1rem;
+            border-radius: 1rem 1rem 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-log {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .chat-message {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .chat-message.user {
+            background-color: #6a9955;
+            color: #fff;
+            align-self: flex-end;
+        }
+        .chat-message.assistant {
+            background-color: #444444;
+            color: #e0e0e0;
+            align-self: flex-start;
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #444444;
+        }
+        .chat-input {
+            flex-grow: 1;
+            background-color: #383838;
+            border: none;
+            outline: none;
+            padding: 0.75rem;
+            border-radius: 9999px;
+            color: #e0e0e0;
+        }
+        .chat-input::placeholder {
+            color: #999999;
+        }
+        .chat-send-btn {
+            background-color: #6a9955;
+            color: #fff;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 9999px;
+            margin-left: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .chat-send-btn:hover {
+            background-color: #5b8747;
+        }
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #6a9955;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        /* LLM button */
+        .llm-btn {
+            position: absolute;
+            bottom: 4rem;
+            right: 4rem;
+            background-color: #6a9955;
+            color: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            z-index: 15;
+        }
+        .llm-btn:hover {
+            background-color: #5b8747;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 font-inter text-gray-100">
+
+    <div class="container">
+        
+        <!-- Navigation Buttons -->
+        <button id="prevBtn" class="btn-nav">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+        <button id="nextBtn" class="btn-nav">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+
+        <!-- Slides -->
+        <!-- Slide 1: Title Slide -->
+        <div class="slide">
+            <div class="slide-content text-center">
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4 text-white fade-in">Business Proposal</h1>
+                <h2 class="text-2xl md:text-4xl font-light text-accent mb-8 fade-in" style="animation-delay: 0.5s;">Cafe & Bakery Venture</h2>
+                <p class="text-lg md:text-xl text-gray-400 fade-in" style="animation-delay: 1s;">By: Crafty Influence</p>
+                <p class="text-lg md:text-xl text-gray-400 fade-in" style="animation-delay: 1.2s;">Date: 19-09-2025</p>
+            </div>
+            <!-- LLM Button -->
+            <button id="llmBtn" class="llm-btn" style="display: none;">
+                <span class="text-xl">✨</span> Proposal Assistant
+            </button>
+        </div>
+
+        <!-- Slide 2: Executive Summary -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">1. Executive Summary</h2>
+                <p class="text-lg md:text-xl text-gray-300 mb-6 fade-in" style="animation-delay: 0.3s;">We propose a food & beverage business that offers investors a choice between two scalable models:</p>
+                
+                <div class="flex-container-models w-full">
+                    <div class="model-card fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Cafe Model</h3>
+                        <p class="text-sm md:text-base text-gray-400">A compact shop focusing on tea, coffee, cool drinks, and popular snacks.</p>
+                        <p class="text-sm md:text-base text-gray-500 mt-2">Inspired by Chai Point, Chai Kings, and Café Coffee Day, but at a more affordable, mass-market scale.</p>
+                    </div>
+                    <div class="model-card fade-in" style="animation-delay: 0.9s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Bakery Model</h3>
+                        <p class="text-sm md:text-base text-gray-400">A medium-scale bakery offering 500+ products including cakes, pastries, bread, puffs, and festive items.</p>
+                        <p class="text-sm md:text-base text-gray-500 mt-2">Models similar to Iyengar Bakery, CakeZone, and Monginis.</p>
+                    </div>
+                </div>
+                
+                <p class="text-sm md:text-base text-gray-400 mt-8 fade-in" style="animation-delay: 1.2s;">Both models are designed to ensure quick setup, strong cash flow, and scalability, with end-to-end support provided to investors by our team.</p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Introduction -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">2. Introduction</h2>
+                <p class="text-lg md:text-xl text-gray-300 mb-6 fade-in" style="animation-delay: 0.3s;">The food & beverage industry in India is a dynamic sector ripe with opportunity. We are introducing **"Crafty Influence,"** a brand designed to capture significant market share through two distinct, scalable business models.</p>
+                <p class="text-lg md:text-xl text-gray-300 fade-in" style="animation-delay: 0.6s;">Our focus on **quick setup, operational efficiency, and a compelling menu** positions us for rapid growth and profitability.</p>
+            </div>
+        </div>
+        
+        <!-- Slide 4: Problem Statement -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">3. The Problem</h2>
+                <ul class="list-disc list-inside space-y-4 text-gray-300 fade-in" style="animation-delay: 0.3s;">
+                    <li class="list-item"><span class="list-icon">❌</span><div class="list-content"><p><span class="font-bold">Lack of a single, scalable model:</span> Most ventures are either too small to scale or require massive capital, making them inaccessible to a wide range of investors.</p></div></li>
+                    <li class="list-item"><span class="list-icon">❌</span><div class="list-content"><p><span class="font-bold">Operational complexity:</span> High risk of failure due to inefficient management, inconsistent quality, and high overhead costs.</p></div></li>
+                    <li class="list-item"><span class="list-icon">❌</span><div class="list-content"><p><span class="font-bold">Market fragmentation:</span> The market is crowded with small, unorganized players, but a strong, professional brand with a proven model is lacking.</p></div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: Solution -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">4. Our Solution</h2>
+                <div class="flex-container-models w-full">
+                    <div class="model-card fade-in" style="animation-delay: 0.3s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Two Proven Models</h3>
+                        <p class="text-sm md:text-base text-gray-400">We offer two distinct business models, a **Cafe** and a **Bakery**, that are flexible, highly profitable, and easy to replicate.</p>
+                    </div>
+                    <div class="model-card fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">End-to-End Support</h3>
+                        <p class="text-sm md:text-base text-gray-400">Our team provides comprehensive support from setup to daily operations, ensuring a smooth, low-risk investment for our partners.</p>
+                    </div>
+                    <div class="model-card fade-in" style="animation-delay: 0.9s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Operational Excellence</h3>
+                        <p class="text-sm md:text-base text-gray-400">We have established Standard Operating Procedures (SOPs) for every aspect of the business, from recipes to inventory management, guaranteeing consistency.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Business Models -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">5. Our Business Models</h2>
+                <div class="flex-container-models w-full">
+                    <div class="model-card fade-in" style="animation-delay: 0.3s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Cafe Model</h3>
+                        <p class="text-sm md:text-base text-gray-400">A quick-serve shop for high-footfall areas. Focused on beverages and popular snacks, it offers a quick return on a lower initial investment.</p>
+                        <p class="text-sm md:text-base text-gray-500 mt-2">**Key Focus:** Low overhead, high volume, and quick turnover.</p>
+                    </div>
+                    <div class="model-card fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Bakery Model</h3>
+                        <p class="text-sm md:text-base text-gray-400">A premium bakery & confectionery offering a wide range of products. It has a higher investment but also higher profit margins, driven by celebratory and festive sales.</p>
+                        <p class="text-sm md:text-base text-gray-500 mt-2">**Key Focus:** Product quality, seasonal demand, and festive sales.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Startup Costs Breakdown -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">6. Startup Costs Breakdown</h2>
+                <div class="flex-container-models w-full">
+                    <div class="model-card fade-in" style="animation-delay: 0.3s;">
+                        <h3 class="text-2xl font-semibold mb-4 text-accent">Cafe Model (<span class="text-gray-200">₹5 Lakhs</span>)</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-300">
+                            <li>Interior & Fixtures: **₹2.5 Lakhs**</li>
+                            <li>Equipment: **₹1.5 Lakhs**</li>
+                            <li>Initial Raw Materials: **₹0.5 Lakhs**</li>
+                            <li>Marketing & Licenses: **₹0.5 Lakhs**</li>
+                        </ul>
+                    </div>
+                    <div class="model-card fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-2xl font-semibold mb-4 text-accent">Bakery Model (<span class="text-gray-200">₹12 Lakhs</span>)</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-300">
+                            <li>Interior & Fixtures: **₹5 Lakhs**</li>
+                            <li>Equipment: **₹4 Lakhs**</li>
+                            <li>Initial Raw Materials: **₹1.5 Lakhs**</li>
+                            <li>Marketing & Licenses: **₹1.5 Lakhs**</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Market Analysis -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">7. Market Analysis</h2>
+                <div class="space-y-6">
+                    <div class="fade-in" style="animation-delay: 0.3s;">
+                        <h3 class="text-2xl font-semibold text-accent mb-2">Industry Trends (India 2025)</h3>
+                        <p class="text-sm md:text-base text-gray-300">Tea/Cafe Industry – Growing at **12–14% CAGR**. Bakery Industry – Valued at **₹85,000 Crore**, growing at **10% CAGR**.</p>
+                        <p class="text-sm md:text-base text-gray-400 mt-2">Online Delivery contributes **30–35%** of total sales in Tier 1 & Tier 2 cities.</p>
+                    </div>
+                    <div class="fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-2xl font-semibold text-accent mb-2">Customer Demand Insights</h3>
+                        <p class="text-sm md:text-base text-gray-300">Morning & Evening crowd drives café sales (**Tea + Snacks combo** is **60%** of volume). Cakes & pastries dominate bakery sales (**50%** of total).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Financial Plan -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">8. Financial Plan – Year 1 Projection</h2>
+                <div class="flex-container-models w-full">
+                    <div class="model-card fade-in" style="animation-delay: 0.3s;">
+                        <h3 class="text-2xl font-semibold mb-4 text-accent">Cafe Model</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-300">
+                            <li>Monthly Revenue: **₹3.6 L**</li>
+                            <li>Monthly Profit (Net): **₹1.5–1.8 L**</li>
+                            <li>Break-even: **6–8 months**</li>
+                        </ul>
+                    </div>
+                    <div class="model-card fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-2xl font-semibold mb-4 text-accent">Bakery Model</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-300">
+                            <li>Monthly Revenue: **₹9 L**</li>
+                            <li>Monthly Profit (Net): **₹5–5.5 L**</li>
+                            <li>Break-even: **10–12 months**</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 10: Investor Value Proposition -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">9. Investor Value Proposition</h2>
+                <ul class="list-disc list-inside space-y-4 text-gray-300 fade-in" style="animation-delay: 0.3s;">
+                    <li class="list-item"><span class="list-icon">🛠️</span><div class="list-content"><p><span class="font-bold">End-to-End Setup Support:</span> Location scouting, Interior & Branding, Staff training.</p></div></li>
+                    <li class="list-item"><span class="list-icon">📈</span><div class="list-content"><p><span class="font-bold">Marketing Support:</span> Digital campaigns, Loyalty programs.</p></div></li>
+                    <li class="list-item"><span class="list-icon">📝</span><div class="list-content"><p><span class="font-bold">Operational SOPs:</span> Standard recipes, Inventory management, POS integration.</p></div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 11: Year 1 Roadmap -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">10. Year 1 Roadmap</h2>
+                <ul class="list-disc list-inside space-y-4 text-gray-300 fade-in" style="animation-delay: 0.3s;">
+                    <li class="list-item"><span class="list-icon">🚀</span><div class="list-content"><p><span class="font-bold">Q1:</span> Setup & launch first outlet.</p></div></li>
+                    <li class="list-item"><span class="list-icon">🤝</span><div class="list-content"><p><span class="font-bold">Q2:</span> Stabilize sales, tie-up with delivery platforms.</p></div></li>
+                    <li class="list-item"><span class="list-icon">🎉</span><div class="list-content"><p><span class="font-bold">Q3:</span> Seasonal promotions (Diwali, Christmas).</p></div></li>
+                    <li class="list-item"><span class="list-icon">⚙️</span><div class="list-content"><p><span class="font-bold">Q4:</span> Optimize operations & evaluate franchise expansion.</p></div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 12: Our Team -->
+        <div class="slide">
+            <div class="slide-content left-aligned">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">11. Our Team</h2>
+                <div class="flex-container-models w-full">
+                    <div class="model-card fade-in" style="animation-delay: 0.3s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Saravana kumar S</h3>
+                        <p class="text-sm md:text-base text-gray-400">Founder & CEO</p>
+                        <p class="text-sm md:text-base text-gray-500 mt-2">6+ years of experience in F&B management and business development.</p>
+                    </div>
+                    <div class="model-card fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">renuga S.</h3>
+                        <p class="text-sm md:text-base text-gray-400">Head of Operations</p>
+                        <p class="text-sm md:text-base text-gray-500 mt-2">Expert in supply chain, logistics, and quality control for premium food products.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Conclusion & Contact -->
+        <div class="slide">
+            <div class="slide-content text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8 fade-in">12. Conclusion & Contact</h2>
+                <p class="text-lg md:text-xl text-gray-300 mb-6 fade-in" style="animation-delay: 0.3s;">We are confident that our models provide a low-risk, high-return investment opportunity in India’s F&B sector. We look forward to partnering with you.</p>
+                <div class="space-y-4 text-lg md:text-xl text-gray-400 mt-8 fade-in" style="animation-delay: 0.6s;">
+                    <p>📧 Email: **investor@craftyinfluence.com**</p>
+                    <p>📞 Phone: **+91 98765 43210**</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar-container">
+            <div id="progressBar" class="progress-bar" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <!-- Chat Assistant UI -->
+    <div id="chatAssistant" class="chat-container">
+        <div class="chat-header">
+            <h3 class="text-xl font-semibold">Proposal Assistant</h3>
+            <button id="closeChatBtn" class="close-btn">&times;</button>
+        </div>
+        <div id="chatLog" class="chat-log">
+            <div class="chat-message assistant">
+                Hello! I can answer questions about this business proposal. What would you like to know?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Ask a question..." />
+            <button id="sendBtn" class="chat-send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressBar = document.getElementById('progressBar');
+            const llmBtn = document.getElementById('llmBtn');
+            const chatAssistant = document.getElementById('chatAssistant');
+            const closeChatBtn = document.getElementById('closeChatBtn');
+            const chatLog = document.getElementById('chatLog');
+            const chatInput = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendBtn');
+            let currentSlideIndex = 0;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            // This is the full proposal text, which will be used as the context for the LLM.
+            const proposalText = `
+                Business Proposal – Cafe & Bakery Venture
+                By: Crafty Influence
+                Date: 19-09-2025
+                1. Executive Summary
+                We propose a food & beverage business that offers investors a choice between two scalable models:
+                Cafe Model – A compact shop focusing on tea, coffee, cool drinks, and popular snacks. Example: Inspired by Chai Point, Chai Kings, and Café Coffee Day, but at a more affordable, mass-market scale.
+                Bakery Model – A medium-scale bakery offering 500+ products including cakes, pastries, bread, puffs, and festive items. Example: Models similar to Iyengar Bakery, CakeZone, and Monginis.
+                Both models are designed to ensure quick setup, strong cash flow, and scalability, with end-to-end support provided to investors by our team.
+                2. Introduction
+                The food & beverage industry in India is a dynamic sector ripe with opportunity. We are introducing "Crafty Influence," a brand designed to capture significant market share through two distinct, scalable business models. Our focus on quick setup, operational efficiency, and a compelling menu positions us for rapid growth and profitability.
+                3. The Problem
+                Lack of a single, scalable model: Most ventures are either too small to scale or require massive capital, making them inaccessible to a wide range of investors.
+                Operational complexity: High risk of failure due to inefficient management, inconsistent quality, and high overhead costs.
+                Market fragmentation: The market is crowded with small, unorganized players, but a strong, professional brand with a proven model is lacking.
+                4. Our Solution
+                Two Proven Models: We offer two distinct business models, a Cafe and a Bakery, that are flexible, highly profitable, and easy to replicate.
+                End-to-End Support: Our team provides comprehensive support from setup to daily operations, ensuring a smooth, low-risk investment for our partners.
+                Operational Excellence: We have established Standard Operating Procedures (SOPs) for every aspect of the business, from recipes to inventory management, guaranteeing consistency.
+                5. Business Models
+                A) Cafe Model – “Quick Serve Cafe”
+                Budget Required: ₹5 Lakhs
+                Target Customers: Students, IT employees, office workers, college crowd
+                Top Selling Products: Masala Chai / Ginger Tea, Cold Coffee, Samosa, Puff, Sandwich, Veg Rolls
+                Shop Size: 200–400 sq. ft. (High footfall areas)
+                B) Bakery Model – “Premium Bakery & Confectionery”
+                Budget Required: ₹12 Lakhs
+                Target Customers: Families, youngsters, festive shoppers
+                Top Selling Products: Birthday Cakes, Puffs & Savories, Biscuits & Cookies, Bread
+                Shop Size: 500–800 sq. ft. with open display counter & seating
+                6. Startup Costs Breakdown
+                Cafe Model (₹5 Lakhs): Interior & Fixtures: ₹2.5 Lakhs, Equipment: ₹1.5 Lakhs, Initial Raw Materials: ₹0.5 Lakhs, Marketing & Licenses: ₹0.5 Lakhs.
+                Bakery Model (₹12 Lakhs): Interior & Fixtures: ₹5 Lakhs, Equipment: ₹4 Lakhs, Initial Raw Materials: ₹1.5 Lakhs, Marketing & Licenses: ₹1.5 Lakhs.
+                7. Market Analysis
+                Industry Trends (India 2025)
+                Tea/Cafe Industry – Growing at 12–14% CAGR. Bakery Industry – Valued at ₹85,000 Crore, growing at 10% CAGR.
+                Online Delivery contributes 30–35% of total sales in Tier 1 & Tier 2 cities.
+                Customer Demand Insights
+                Morning & Evening crowd drives café sales (Tea + Snacks combo is 60% of volume). Cakes & pastries dominate bakery sales (50% of total).
+                8. Financial Plan – Year 1 Projection
+                Cafe Model: Monthly Revenue: ₹3.6 L, Monthly Profit (Net): ₹1.5–1.8 L, Break-even: 6–8 months
+                Bakery Model: Monthly Revenue: ₹9 L, Monthly Profit (Net): ₹5–5.5 L, Break-even: 10–12 months
+                9. Investor Value Proposition
+                End-to-End Setup Support: Location scouting, Interior & Branding, Staff training.
+                Marketing Support: Digital campaigns, Loyalty programs.
+                Operational SOPs: Standard recipes, Inventory management, POS integration.
+                10. Year 1 Roadmap
+                Q1: Setup & launch first outlet.
+                Q2: Stabilize sales, tie-up with delivery platforms.
+                Q3: Seasonal promotions (Diwali, Christmas).
+                Q4: Optimize operations & evaluate franchise expansion.
+                11. Our Team
+                Anurag K., Founder & CEO: 10+ years of experience in F&B management and business development.
+                Priya S., Head of Operations: Expert in supply chain, logistics, and quality control.
+                12. Conclusion & Contact
+                Our Cafe and Bakery models provide a low-risk, high-return investment opportunity. We ensure low risk and high return for our investors through our end-to-end deployment, management expertise, and proven industry practices.
+                Email: investor@craftyinfluence.com
+                Phone: +91 8056581024
+            `;
+
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    if (i === index) {
+                        slide.classList.add('active');
+                        slide.querySelectorAll('.fade-in').forEach(element => {
+                            element.style.animationPlayState = 'running';
+                        });
+                    } else {
+                        slide.classList.remove('active');
+                        slide.querySelectorAll('.fade-in').forEach(element => {
+                            element.style.animationPlayState = 'paused';
+                        });
+                    }
+                });
+                updateProgressBar();
+                updateNavButtons();
+                updateLlmButton();
+            }
+
+            function nextSlide() {
+                if (currentSlideIndex < slides.length - 1) {
+                    currentSlideIndex++;
+                    showSlide(currentSlideIndex);
+                }
+            }
+
+            function prevSlide() {
+                if (currentSlideIndex > 0) {
+                    currentSlideIndex--;
+                    showSlide(currentSlideIndex);
+                }
+            }
+
+            function updateProgressBar() {
+                const progress = ((currentSlideIndex + 1) / slides.length) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+
+            function updateNavButtons() {
+                prevBtn.style.display = currentSlideIndex > 0 ? 'block' : 'none';
+                nextBtn.style.display = currentSlideIndex < slides.length - 1 ? 'block' : 'none';
+            }
+
+            function updateLlmButton() {
+                llmBtn.style.display = currentSlideIndex === 0 ? 'flex' : 'none';
+            }
+
+            function appendMessage(sender, text) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('chat-message', sender);
+                messageDiv.textContent = text;
+                chatLog.appendChild(messageDiv);
+                chatLog.scrollTop = chatLog.scrollHeight;
+            }
+
+            async function sendMessageToLLM() {
+                const userMessage = chatInput.value.trim();
+                if (userMessage === '') return;
+
+                appendMessage('user', userMessage);
+                chatInput.value = '';
+
+                const loadingMessage = document.createElement('div');
+                loadingMessage.classList.add('chat-message', 'assistant', 'flex', 'items-center', 'gap-2');
+                loadingMessage.innerHTML = 'Thinking...<div class="loading-spinner"></div>';
+                chatLog.appendChild(loadingMessage);
+                chatLog.scrollTop = chatLog.scrollHeight;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userMessage }] }],
+                    systemInstruction: {
+                        parts: [{ text: `You are a helpful assistant for a business proposal. Your only knowledge base is the provided text. Do not provide information outside of this text. If the user asks a question not covered by the text, politely state that you can only answer questions based on the provided proposal. Respond in a friendly and professional tone.
+                        
+                        Business Proposal Text:
+                        ${proposalText}` }]
+                    }
+                };
+
+                let responseText = "Sorry, I am unable to connect to the assistant at the moment. Please try again later.";
+                let retries = 3;
+                while (retries > 0) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            const result = await response.json();
+                            responseText = result?.candidates?.[0]?.content?.parts?.[0]?.text || responseText;
+                            break; // Exit the loop on success
+                        } else {
+                             throw new Error(`API returned status ${response.status}`);
+                        }
+                    } catch (error) {
+                        console.error('API call failed:', error);
+                        retries--;
+                        if (retries > 0) {
+                            await new Promise(res => setTimeout(res, 2000));
+                        }
+                    }
+                }
+                
+                chatLog.removeChild(loadingMessage);
+                appendMessage('assistant', responseText);
+            }
+
+            // Event Listeners for buttons and keyboard
+            nextBtn.addEventListener('click', nextSlide);
+            prevBtn.addEventListener('click', prevSlide);
+            llmBtn.addEventListener('click', () => chatAssistant.classList.add('open'));
+            closeChatBtn.addEventListener('click', () => chatAssistant.classList.remove('open'));
+            sendBtn.addEventListener('click', sendMessageToLLM);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessageToLLM();
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowRight' && !chatAssistant.classList.contains('open')) {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft' && !chatAssistant.classList.contains('open')) {
+                    prevSlide();
+                }
+            });
+
+            // Initial state
+            showSlide(currentSlideIndex);
+        });
+    </script>
+</body>
+</html>
